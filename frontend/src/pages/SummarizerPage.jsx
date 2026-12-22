@@ -187,7 +187,10 @@ export default function SummarizerPage() {
       const res = await api.updateSummary(id, { isShared });
       setGeneratedSummary(res.summary);
       if (isShared && res.summary.shareToken) {
-        const url = `${window.location.origin}/share/${res.summary.shareToken}`;
+        const url =
+          import.meta.env.VITE_GITHUB_PAGES === 'true'
+            ? `${window.location.origin}${window.location.pathname}#/share/${res.summary.shareToken}`
+            : `${window.location.origin}/share/${res.summary.shareToken}`;
         await navigator.clipboard.writeText(url);
         showToast('Shareable link created and copied!', 'success');
       } else {

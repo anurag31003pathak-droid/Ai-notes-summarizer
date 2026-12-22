@@ -26,6 +26,14 @@ export default function Navbar() {
     }
   };
 
+  const scrollToSection = (sectionId) => {
+    setOpen(false);
+    navigate('/');
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -41,15 +49,27 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex">
-          <a href="/#features" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+          <button
+            type="button"
+            onClick={() => scrollToSection('features')}
+            className="hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
             Features
-          </a>
-          <a href="/#how-it-works" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('how-it-works')}
+            className="hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
             How It Works
-          </a>
-          <a href="/#faq" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('faq')}
+            className="hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
             FAQ
-          </a>
+          </button>
           <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">
             About Project
           </Link>
@@ -112,15 +132,15 @@ export default function Navbar() {
       {open && (
         <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950 md:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium">
-            <a href="/#features" onClick={() => setOpen(false)} className="py-1.5">
+            <button type="button" onClick={() => scrollToSection('features')} className="py-1.5 text-left">
               Features
-            </a>
-            <a href="/#how-it-works" onClick={() => setOpen(false)} className="py-1.5">
+            </button>
+            <button type="button" onClick={() => scrollToSection('how-it-works')} className="py-1.5 text-left">
               How It Works
-            </a>
-            <a href="/#faq" onClick={() => setOpen(false)} className="py-1.5">
+            </button>
+            <button type="button" onClick={() => scrollToSection('faq')} className="py-1.5 text-left">
               FAQ
-            </a>
+            </button>
             <Link to="/about" onClick={() => setOpen(false)} className="py-1.5">
               About Project
             </Link>

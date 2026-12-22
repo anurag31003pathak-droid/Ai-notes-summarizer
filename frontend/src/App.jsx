@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './hooks/useToast';
@@ -20,12 +20,14 @@ import ProfilePage from './pages/ProfilePage';
 import AboutProjectPage from './pages/AboutProjectPage';
 import SharedSummaryPage from './pages/SharedSummaryPage';
 
+const Router = import.meta.env.VITE_GITHUB_PAGES === 'true' ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <Router>
             <Routes>
               {/* Public Routes */}
               <Route element={<PublicLayout />}>
@@ -56,7 +58,7 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </BrowserRouter>
+          </Router>
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

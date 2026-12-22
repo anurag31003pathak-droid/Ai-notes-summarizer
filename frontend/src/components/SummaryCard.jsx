@@ -59,7 +59,9 @@ export default function SummaryCard({
   };
 
   const shareUrl = summary.shareToken
-    ? `${window.location.origin}/share/${summary.shareToken}`
+    ? import.meta.env.VITE_GITHUB_PAGES === 'true'
+      ? `${window.location.origin}${window.location.pathname}#/share/${summary.shareToken}`
+      : `${window.location.origin}/share/${summary.shareToken}`
     : '';
 
   const handleCopyShareLink = async () => {
