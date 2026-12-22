@@ -488,13 +488,45 @@ export const browserDemoApi = {
     if (!file) throw new Error('No file selected.');
     const name = file.name || 'notes.txt';
     const ext = name.toLowerCase().slice(name.lastIndexOf('.'));
-    if (ext !== '.txt') {
+    let text = '';
+    let fileType = 'txt';
+
+    if (ext === '.txt') {
+      fileType = 'txt';
+      text = (await file.text()).trim();
+    } else if (ext === '.docx') {
+      fileType = 'docx';
+      const mammothMod = await import('mammoth/mammoth.browser.min.js');
+      const mammoth = mammothMod.default || mammothMod;
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      text = (result?.value || '').trim();
+    } else if (ext === '.pdf') {
+      fileType = 'pdf';
+      const pdfjsLib = await import('pdfjs-dist/build/pdf.mjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.min.mjs',
+        import.meta.url
+      ).toString();
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        pages.push(content.items.map((it) => it.str).join(' '));
+      }
+      text = pages.join('\n\n').trim();
+    } else {
+      throw new Error('Unsupported file format. Please upload PDF, DOCX, or TXT.');
+    }
+
+    if (text.length < 30) {
       throw new Error(
-        'GitHub Pages static demo supports .txt files and pasted text directly. For server-side .pdf/.docx parsing, run the Node backend or deploy via Render.'
+        'Could not extract at least 30 characters of readable text. If this is a scanned image PDF, please paste the text directly.'
       );
     }
-    const text = (await file.text()).trim();
-    if (text.length < 30) throw new Error('File must contain at least 30 characters of readable text.');
+
     const db = loadDb();
     const uid = getCurrentUserId();
     const note = {
@@ -503,7 +535,7 @@ export const browserDemoApi = {
       title: titleInput || name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '),
       originalText: text,
       fileName: name,
-      fileType: 'txt',
+      fileType,
       fileSize: file.size || text.length,
       wordCount: countWords(text),
       uploadDate: new Date().toISOString(),
